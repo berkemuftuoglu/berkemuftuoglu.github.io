@@ -1,0 +1,88 @@
+# Type-check, lint, format check, static export and a link check of the export.
+# Runs on every pull request, and is called by deploy.yml for every push to main,
+# so the same gate guards both merging and publishing.
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      pages-artifact:
+        description: Upload out/ as the GitHub Pages artifact for deploy.yml.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Check and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: ci-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Version comes from "packageManager" in package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm check
+
+      - run: pnpm build
+
+      - name: Check the export has its entry points and bundled scene assets
+        run: |
+          set -eu
+          for f in out/index.html out/404.html; do
+            test -s "$f" || { echo "::error::missing $f"; exit 1; }
+          done
+          # Scene textures and catalogues are loaded from JS via new URL(...), so the
+          # HTML link check below cannot see them.
+          urls=$(grep -rhoE '/_next/static/media/[A-Za-z0-9._~-]+\.(webp|bin)' out/_next/static/chunks | sort -u)
+          test -n "$urls" || { echo "::error::no scene assets referenced from the JS bundle"; exit 1; }
+          missing=0
+          for u in $urls; do
+            test -s "out$u" || { echo "::error::missing out$u"; missing=1; }
+          done
+          exit "$missing"
+
+      - name: Check links inside the export
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --offline --no-progress --include-fragments
+            --root-dir ${{ github.workspace }}/out
+            './out/**/*.html'
+          jobSummary: true
+
+      - name: Upload the export for review
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-${{ github.event.pull_request.number }}
+          path: out/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Upload the Pages artifact
+        if: inputs.pages-artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: out/
+          include-hidden-files: true
