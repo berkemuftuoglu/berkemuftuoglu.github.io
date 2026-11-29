@@ -88,10 +88,7 @@ export const getBearing = ({
   return Math.atan2(direction.dot(scratchEast), direction.dot(scratchNorth));
 };
 
-/**
- * Where the sun is directly overhead at `date`, from the NOAA low-accuracy solar equations
- * (declination and equation of time as short Fourier series; good to a fraction of a degree).
- */
+/** NOAA low-accuracy solar equations; good to a fraction of a degree. */
 export const getSubsolarPoint = (date: Date): Coordinates => {
   const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 1);
   const dayOfYear = (date.getTime() - startOfYear) / MILLISECONDS_PER_DAY;
@@ -127,10 +124,7 @@ export const getSiderealAngle = (date: Date): number => {
   return (((280.460_618_37 + 360.985_647_366_29 * daysSinceJ2000) % 360) + 360) % 360;
 };
 
-/**
- * A second light for the side the sun cannot reach. It sits perpendicular to the sun so it
- * rakes across the whole night hemisphere and never lights it flat.
- */
+/** Perpendicular to the sun, so it rakes across the night side and never lights it flat. */
 export const getMoonDirection = (sunDirection: Vector3): Vector3 =>
   new Vector3(0, 1, 0)
     .cross(sunDirection)

@@ -11,13 +11,8 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /**
- * A generic wide-body twin, built in code with no livery. One unit long with the nose at
- * z = +0.5 and the tail at z = -0.5; wings along X, up along +Y. Proportions follow current
- * long-haul twins (span about 0.97 lengths, fuselage about 0.09 lengths across).
- *
- * Every vertex carries `aPart` (which component it belongs to) and `aInfo` (two numbers whose
- * meaning depends on the part), which the fragment shader uses to paint windows, doors,
- * control surfaces and engine detail.
+ * Generic wide-body twin, no livery: one unit long, nose at z = +0.5, wings along X, up +Y.
+ * Per-vertex `aPart` and `aInfo` tell the fragment shader what to paint where.
  */
 export const AIRCRAFT = {
   fuselageRadius: 0.0445,
@@ -34,7 +29,6 @@ export const AIRCRAFT = {
   gearPivotY: -0.04,
 } as const;
 
-/** Values of the `aPart` attribute. */
 export const PART = {
   fuselage: 0,
   wing: 1,
@@ -49,7 +43,6 @@ export const PART = {
 type PartName = keyof typeof PART;
 
 interface WingSection {
-  /** Distance out from the centre line. */
   x: number;
   y: number;
   /** Station of the leading edge along the hull. */
@@ -80,10 +73,7 @@ const tag = ({ geometry, part }: { geometry: BufferGeometry; part: PartName }): 
   return geometry;
 };
 
-/**
- * Skins a surface over a row of rings that all have the same number of points. Each ring's
- * first point is repeated at its end, so a hard seam (a wing's trailing edge) stays sharp.
- */
+/** Each ring's first point is repeated at its end so hard seams (a trailing edge) stay sharp. */
 const buildLoft = ({
   rings,
   info,
@@ -159,10 +149,7 @@ const getAirfoilThickness = ({ c, thickness }: { c: number; thickness: number })
   thickness *
   (0.2969 * Math.sqrt(c) - 0.126 * c - 0.3516 * c ** 2 + 0.2843 * c ** 3 - 0.1036 * c ** 4);
 
-/**
- * Lofts an airfoil through `sections`. `side` is +1 or -1 for the two wings. `aInfo` holds the
- * fraction along the span and along the chord, for the control-surface lines.
- */
+/** `aInfo` holds the span and chord fractions, for the control-surface lines. */
 const buildWing = ({
   sections,
   side,
@@ -264,11 +251,7 @@ const buildFin = (): BufferGeometry => {
   return fin;
 };
 
-/**
- * One engine, as a surface of revolution: spinner, fan face, intake lip, cowl, nozzle and
- * exhaust cone. `aInfo.x` is the fraction along that profile, which the shader uses to tell
- * the fan from the lip from the cowl.
- */
+/** `aInfo.x` is the fraction along the profile, so the shader can tell fan, lip and cowl apart. */
 const buildNacelle = (x: number): BufferGeometry => {
   const { radius, length } = AIRCRAFT.engine;
   const profile: (readonly [number, number])[] = [
@@ -300,7 +283,6 @@ const buildNacelle = (x: number): BufferGeometry => {
   return tag({ geometry: nacelle, part: 'nacelle' });
 };
 
-/** Pylons, flap-track fairings under each wing and the belly fairing over the wing box. */
 const buildFairings = (): BufferGeometry[] => {
   const { wing, engine } = AIRCRAFT;
   const sides = [1, -1] as const;
@@ -403,7 +385,7 @@ const buildGearLeg = ({
   ];
 };
 
-/** Nose leg with two wheels and two main legs with four-wheel bogies. A separate mesh, so it can retract. */
+/** A separate mesh, so it can retract. */
 export const buildGearGeometry = (): BufferGeometry =>
   mergeAndDispose([
     ...buildGearLeg({ x: 0, z: 0.385, height: 0.04, wheelRadius: 0.0095, axles: [0] }),
@@ -423,10 +405,7 @@ export const buildGearGeometry = (): BufferGeometry =>
     }),
   ]);
 
-/**
- * Two flat ribbons trailing from the engines in the aircraft's own frame, widening as they go.
- * `uv.x` runs across a ribbon and `uv.y` from 0 at the engine to 1 at the far end.
- */
+/** `uv.x` runs across a ribbon, `uv.y` from 0 at the engine to 1 at the far end. */
 export const buildContrailGeometry = ({ length }: { length: number }): BufferGeometry => {
   const start = AIRCRAFT.engine.z - AIRCRAFT.engine.length * 0.7;
   const positions: number[] = [];

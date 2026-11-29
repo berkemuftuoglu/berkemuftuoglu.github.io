@@ -41,9 +41,8 @@ const NOISE_OCTAVES = 5;
 const DRIFT_RATE = 0.0009;
 
 /**
- * GLSL shared with the surface shader: how thick the cloud is over a point on the unit sphere.
- * Two flat projections of one tiling noise texture, which avoids any seam or pole pinch over
- * the latitudes the journey crosses and costs two texture reads.
+ * Shared with the surface shader for the cloud shadows. Two flat projections of one tiling noise
+ * avoid any seam or pole pinch over the journey's latitudes.
  */
 export const CLOUD_GLSL = /* glsl */ `
   uniform sampler2D uCloudNoise;
@@ -169,10 +168,6 @@ const buildNoiseTexture = (): DataTexture => {
   return texture;
 };
 
-/**
- * A thin, slowly drifting layer of broken cloud between the ground and the aircraft. The
- * surface shader reads the same noise to lay the layer's shadow on the land and sea below.
- */
 export const createClouds = ({
   palette,
   sunDirection,

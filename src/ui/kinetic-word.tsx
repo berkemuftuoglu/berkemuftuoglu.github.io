@@ -1,9 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 
-/**
- * A word split into letters that the scroll loop bends with scroll velocity.
- * Screen readers get the whole word once; the letters are presentation.
- */
+/** Screen readers get the whole word once; the letters are presentation. */
 export const KineticWord = ({ text }: { text: string }): ReactNode => (
   <span data-kinetic="" className="kinetic">
     <span className="sr-only">{text}</span>

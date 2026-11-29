@@ -10,10 +10,8 @@ export interface RecapMarks {
 }
 
 /**
- * Tells the page where each city is on screen during the recap, so its labels can sit on the
- * points at any viewport size. While the map is in view the page's recap section (or the root
- * element, if that is missing) carries `--journey-place-N-x` / `-y` in CSS pixels from the
- * viewport's top left, N counting places in the order the journey first reaches them.
+ * Publishes each city's screen position as `--journey-place-N-x` / `-y` (CSS px) on the recap
+ * section, so the page's labels sit on the points at any viewport size.
  */
 export const createRecapMarks = ({
   places,

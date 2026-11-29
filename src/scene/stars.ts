@@ -138,10 +138,7 @@ const METEOR_FRAGMENT = /* glsl */ `
   }
 `;
 
-/**
- * Faint unresolved stars along the real galactic plane, denser towards the galactic centre.
- * Decorative: the positions are drawn at random, only the band they follow is real.
- */
+/** Decorative: random positions, but along the real galactic plane. */
 const buildMilkyWay = (): Star[] => {
   const random = createRandom(20_261_129);
   const toSky = ({
@@ -184,11 +181,7 @@ const buildMilkyWay = (): Star[] => {
   return dust;
 };
 
-/**
- * The night sky: the naked-eye stars of the Yale Bright Star Catalogue where they really stand
- * over the Earth at `date`, the haze of the Milky Way along the galactic plane, and now and
- * then a shooting star. Only shown once the camera has climbed into space.
- */
+/** Catalogue stars where they really stand at `date`; shown only once the camera is in space. */
 export const createStars = ({ stars, date }: { stars: readonly Star[]; date: Date }): Stars => {
   const siderealAngle = getSiderealAngle(date);
   const sky = [...stars, ...buildMilkyWay()];

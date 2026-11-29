@@ -16,7 +16,7 @@ export interface Palette {
   dusk: Color;
 }
 
-/** Mirrors the palette in DESIGN.md, used when a custom property is missing from the page. */
+/** Used when a custom property is missing from the page. */
 const FALLBACK = {
   '--ink': '#06080b',
   '--night': '#0d1218',
@@ -32,10 +32,7 @@ const LAND_LIT = '#5f5d59';
 const COAST = '#4a5d73';
 const DUSK = '#e0a868';
 
-/**
- * Copies `next` into `palette` colour by colour. Every material holds the same Color objects,
- * so this recolours the whole scene in place without rebuilding anything.
- */
+/** Every material holds these same Color objects, so copying in place recolours the scene. */
 export const updatePalette = ({ palette, next }: { palette: Palette; next: Palette }): void => {
   (Object.keys(palette) as (keyof Palette)[]).forEach((key) => {
     palette[key].copy(next[key]);

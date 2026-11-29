@@ -235,13 +235,11 @@ const HULL_FRAGMENT = /* glsl */ `
       dark = wingPaint();
       // Wings and tail a shade greyer than the white hull, as on an unpainted airliner.
       albedo *= 0.8;
-      // Bare leading edges.
       metal = (1.0 - smoothstep(0.02, 0.045, vInfo.y)) * 0.8;
     } else if (vPart < PART_NACELLE + 0.5) {
       float along = vInfo.x * 11.0;
       vec2 fromAxis = vec2(abs(vModel.x), vModel.y) - ENGINE_AXIS;
       if (along < 2.4) {
-        // Fan face and spinner, seen down the intake.
         // Twenty-two swept blades, turning; half smeared, as a fan at speed is.
         float blades =
           0.5 + 0.5 * sin(atan(fromAxis.y, fromAxis.x) * 22.0 + length(fromAxis) * 260.0 - uTime * 16.0);
@@ -450,10 +448,6 @@ type LightMode = 'steady' | 'strobe' | 'beacon' | 'landing';
 
 const LIGHT_MODE_ID: Record<LightMode, number> = { steady: 0, strobe: 1, beacon: 2, landing: 3 };
 
-/**
- * Navigation lights (red to port, green to starboard, white at the tail), white strobes at the
- * wingtips, red beacons above and below the hull, and landing lights in the wing roots.
- */
 const buildLightGeometry = (): BufferGeometry => {
   const { wingtip, tail, beacon, landingLight } = AIRCRAFT;
   // The model's +X is the port wing: its basis is (up x forward, up, forward).
@@ -515,10 +509,6 @@ const buildLightGeometry = (): BufferGeometry => {
   return geometry;
 };
 
-/**
- * The aircraft at the head of the active route: a lit hull with navigation lights, contrails
- * that form at height, and a shadow that leaves it as it climbs.
- */
 export const createAircraft = ({
   palette,
   sunDirection,

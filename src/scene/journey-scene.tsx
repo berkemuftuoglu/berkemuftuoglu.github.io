@@ -9,11 +9,7 @@ import type { Engine } from '@/scene/engine';
 
 const FILL_PARENT = { width: '100%', height: '100%' } as const;
 
-/**
- * The 3D journey. Fills its parent, flies the camera along `chapters` as `progressRef` moves
- * from 0 to 1, and never re-renders for a frame: React only mounts and unmounts the engine.
- * `onUnavailable` fires if WebGL or the earth textures cannot be had, so the page can fall back.
- */
+/** React only mounts and unmounts the engine; `onUnavailable` lets the page fall back to static. */
 export const JourneyScene = ({
   chapters,
   progressRef,

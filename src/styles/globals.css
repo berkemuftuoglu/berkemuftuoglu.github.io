@@ -67,8 +67,6 @@ body {
   outline-offset: 4px;
 }
 
-/* ---------- Type ---------- */
-
 .display {
   font-weight: 700;
   line-height: 0.94;
@@ -110,8 +108,6 @@ body {
   max-width: 100%;
   height: auto;
 }
-
-/* ---------- Layers ---------- */
 
 .stage {
   display: none;
@@ -172,8 +168,6 @@ main {
   border-radius: 50%;
   background: var(--color-beacon);
 }
-
-/* ---------- Static layout: the default, and the reduced-motion / no-WebGL fallback ---------- */
 
 .pane {
   padding: 2.5rem var(--gutter);
@@ -397,8 +391,6 @@ main {
   background: var(--color-beacon);
 }
 
-/* ---------- The route from above ---------- */
-
 .pane-recap {
   border-top: 1px solid var(--color-line);
   padding-block: 5rem;
@@ -455,8 +447,6 @@ main {
 .recap-years {
   color: var(--color-beacon);
 }
-
-/* ---------- After the journey ---------- */
 
 .pane-tail {
   padding-block: 5rem;
@@ -575,8 +565,6 @@ main {
     gap: 3rem 2rem;
   }
 }
-
-/* ---------- Flown layout: only when the gate script allowed motion and WebGL ---------- */
 
 html[data-motion='on'] .stage {
   position: fixed;
@@ -737,8 +725,6 @@ html[data-motion='on'] .recap-place:nth-child(3) {
 html[data-motion='on'] .recap-place + .recap-place::before {
   content: none;
 }
-
-/* ---------- Touches: how panes arrive and leave ---------- */
 
 /* Each block in a pane travels a little further than the one above it. */
 html[data-motion='on'] :is(.entry, .outro) > * {

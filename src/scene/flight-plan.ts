@@ -13,9 +13,8 @@ import {
 } from '@/scene/geo';
 
 /**
- * A camera described relative to the ground it is looking at, so every shot can be blended
- * with every other one: it sits `distance` behind the focus along `bearing`, `pitch` above
- * the local horizon, then pitches up by `tilt`.
+ * Relative to the ground under the subject, so any two shots blend: `distance` back along
+ * `bearing`, `pitch` above the local horizon, then tilted up by `tilt`.
  */
 export interface CameraPose {
   /** Unit vector to the point on the surface below the subject. */
@@ -36,7 +35,6 @@ export interface LegPath {
   getBearing: (t: number) => number;
 }
 
-/** One flight between two different places. */
 export interface Leg {
   path: LegPath;
   span: Span;
@@ -106,17 +104,11 @@ const HERO_SHOT: Shot = { distance: 1.72, pitch: 1.25, tilt: 0 };
 const GROUND_SHOT: Shot = { distance: 0.34, pitch: 0.3, tilt: 0.03 };
 /** Air-to-air: off the wing and close enough to read the windows, with the horizon behind. */
 const ALONGSIDE_SHOT: Shot = { distance: 0.062, pitch: 0.24, tilt: 0.02 };
-/**
- * The cruise: high and well back, looking down past the aircraft across a wide stretch of the
- * Earth to the curve of the horizon.
- */
+/** High and well back, looking past the aircraft to the curve of the horizon. */
 const WIDE_SHOT: Shot = { distance: 0.62, pitch: 0.7, tilt: 0.03 };
 /** Straight down on the middle of the journey from high enough to hold every city in frame. */
 const RECAP_SHOT: Shot = { distance: 1.2, pitch: 1.5, tilt: 0 };
-/**
- * Fractions of the recap span, agreed with the page: the camera is still from the first, and
- * the legs have redrawn by the second. The page's labels rely on nothing moving after the rise.
- */
+/** Fractions of the recap span agreed with the page: still from the first, legs redrawn by the second. */
 const RECAP_RISE = 0.2;
 const RECAP_REDRAWN = 0.58;
 /** High over the journey and pitched up, so the Earth is an arc along the bottom of a starry sky. */
@@ -128,10 +120,7 @@ const IDLE_SWING = 0.8;
 /** From space north stays up, so the map of the journey reads the way an atlas would show it. */
 const SPACE_BEARING = 0;
 const SPACE_DRIFT = 0.05;
-/**
- * How far south of the middle of the journey the space camera hangs, in radians. The view is
- * pitched up at the stars, so the cities have to sit between the camera and the northern limb.
- */
+/** Radians south of the journey's middle, so the cities sit between the camera and the northern limb. */
 const SPACE_SOUTHING = 0.62;
 /** Close above and behind the fin, low enough that the hull leads the eye to the horizon ahead. */
 const TAIL_SHOT: Shot = { distance: 0.058, pitch: 0.36, tilt: 0.05 };
@@ -228,11 +217,6 @@ const writeShotOver = ({ pose, to, t }: { pose: CameraPose; to: Shot; t: number 
   pose.tilt = lerp({ from: pose.tilt, to: to.tilt, t });
 };
 
-/**
- * Turns the timeline into a camera path: an orbit for the hero, a dive to the first city, a slow
- * swing round each city while its stops are read, a bird's-eye flight for every change of place,
- * then a climb into space for the skills and a last settle over the horizon.
- */
 export const createFlightPlan = ({
   chapters,
   tail,
@@ -340,10 +324,7 @@ export const createFlightPlan = ({
       return;
     }
     const eased = easeInOutSine(t);
-    // Five shots, each handed to the next as the leg is scrolled through:
-    // alongside for the take-off and climb-out, a wide establishing view for the cruise, in
-    // close above the tail looking along the hull at the way ahead, the other side of the
-    // aircraft on short finals, then down to the city.
+    // Five shots per leg: alongside, wide cruise, over the tail, the other side on finals, the city.
     const takeOff =
       smoothstep({ from: 0.008, to: 0.06, value: eased }) *
       (1 - smoothstep({ from: 0.21, to: 0.33, value: eased }));
@@ -417,10 +398,6 @@ export const createFlightPlan = ({
     recapFocus.copy(HERO_FOCUS);
   }
 
-  /**
-   * The recap: rise from the last city to a north-up map of the whole journey while the drawn
-   * routes fade away, then draw each leg again in order and hold.
-   */
   const writeRecap = ({
     state,
     station,
@@ -456,7 +433,6 @@ export const createFlightPlan = ({
     }
   };
 
-  /** The climb, the skills and the contact pane: up from the recap map into space. */
   const writeTail = ({ state, progress }: { state: FlightState; progress: number }): void => {
     const climb = easeInOutSine(
       inverseLerp({ from: tail.outro.start, to: tail.outro.end, value: progress }),

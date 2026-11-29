@@ -1,8 +1,3 @@
-/**
- * The journey both layers read: the DOM renders the stops, the 3D scene flies between the places.
- * Every fact here comes from Berke's CV or LinkedIn.
- */
-
 export type StopKind = 'work' | 'education';
 
 export interface Organisation {
@@ -42,7 +37,6 @@ export interface Chapter {
   stops: readonly Stop[];
 }
 
-/** A slice of the 0..1 scroll progress. */
 export interface Span {
   start: number;
   end: number;
@@ -197,10 +191,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
 ];
 
-/**
- * Scroll lengths in viewport heights. The DOM sizes its sections from these and the scene
- * derives camera timing from the resulting spans, so the two layers cannot drift apart.
- */
+/** Viewport heights. The DOM and the scene both time themselves from these, so they cannot drift. */
 export const SCROLL_LENGTHS = {
   intro: 1,
   travel: 0.8,
@@ -252,18 +243,13 @@ const buildTimeline = (): readonly TimedChapter[] => {
   return timed;
 };
 
-/** Chapters with their scroll spans, between `INTRO_SPAN` and `RECAP_SPAN`. */
 export const JOURNEY: readonly TimedChapter[] = buildTimeline();
 
-/** The hero: from the top of the page to the first take-off. */
 export const INTRO_SPAN: Span = toSpan({ from: 0, length: SCROLL_LENGTHS.intro });
 
 const recapStart = SCROLL_LENGTHS.intro + chaptersLength;
 
-/**
- * After the last place: the camera rises to a top-down view of the whole route and the legs
- * redraw. The DOM labels the three cities on their points for the held second half.
- */
+/** The DOM labels the cities on their points for the held second half. */
 export const RECAP_SPAN: Span = toSpan({ from: recapStart, length: SCROLL_LENGTHS.recap });
 
 const outroStart = recapStart + SCROLL_LENGTHS.recap;
@@ -271,7 +257,6 @@ const outroStart = recapStart + SCROLL_LENGTHS.recap;
 /** No DOM: the camera climbs from the recap view into space. */
 export const OUTRO_SPAN: Span = toSpan({ from: outroStart, length: SCROLL_LENGTHS.outro });
 
-/** Skills, shown against space with the Earth below. */
 export const SKILLS_SPAN: Span = toSpan({
   from: outroStart + SCROLL_LENGTHS.outro,
   length: SCROLL_LENGTHS.skills,

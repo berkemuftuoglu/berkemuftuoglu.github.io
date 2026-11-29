@@ -8,10 +8,7 @@ export interface QualityGovernor {
   reset: () => void;
 }
 
-/**
- * What to give up, in order, best first. Optional detail goes before much resolution does:
- * fragment cost scales with the square of the pixel ratio, but soft pixels are noticed sooner.
- */
+/** Detail goes before resolution: soft pixels are noticed sooner than missing clouds. */
 const STEPS = [
   { pixelRatio: 1.5, hasFullDetail: true },
   { pixelRatio: 1.25, hasFullDetail: true },
@@ -25,10 +22,7 @@ const WARM_UP_FRAMES = 30;
 /** Mean frame time above which the scene is judged to be missing 60fps. */
 const SLOW_FRAME_SECONDS = 1 / 54;
 
-/**
- * Sheds detail, then resolution, when the GPU cannot hold the frame rate. It never steps
- * back up, so quality cannot oscillate; a reload starts again from the top.
- */
+/** Never steps back up, so quality cannot oscillate. */
 export const createQualityGovernor = (): QualityGovernor => {
   let step = 0;
   let framesToSkip = WARM_UP_FRAMES;

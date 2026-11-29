@@ -51,7 +51,7 @@ interface Framing {
   shadeAxis: Vector2;
 }
 
-/** Matches the layout rules in DESIGN.md: text left on wide viewports, text below on narrow ones. */
+/** Text sits left on wide viewports and below on narrow ones. */
 const WIDE_VIEWPORT = 900;
 const WIDE_FRAMING: Framing = {
   journey: new Vector2(0.2, 0.02),
@@ -99,10 +99,7 @@ const THROW_CONTACT_WEIGHT = 0.9;
 /** Viewport height the star sizes were tuned at. */
 const STAR_REFERENCE_HEIGHT = 900;
 
-/**
- * Stars stay hidden while the camera is still inside the atmosphere, come up as it clears it,
- * and arrive a little brighter than they settle, so the moment they appear is noticed.
- */
+/** Hidden inside the atmosphere; overshoots slightly on arrival so the moment is noticed. */
 const getStarVisibility = (spaceWeight: number): number =>
   smoothstep({ from: 0.25, to: 0.8, value: spaceWeight }) *
   (1 + 0.4 * Math.sin(Math.PI * smoothstep({ from: 0.55, to: 1, value: spaceWeight })));
@@ -114,10 +111,7 @@ const getFieldOfView = (aspect: number): number =>
     t: clamp01((aspect - 0.6) / 0.8),
   });
 
-/**
- * Owns the renderer and the frame loop. Everything per-frame is read from `progressRef` and
- * written straight to three.js objects; nothing here touches React state.
- */
+/** Per-frame state is read from `progressRef` and written straight to three.js, never to React. */
 export const createEngine = ({
   container,
   chapters,
@@ -268,7 +262,6 @@ export const createEngine = ({
       .addScaledVector(forward, Math.sin(pose.pitch));
     camera.lookAt(target);
 
-    // Pointer parallax: slide the camera sideways and keep looking at the subject.
     right.set(1, 0, 0).applyQuaternion(camera.quaternion);
     up.set(0, 1, 0).applyQuaternion(camera.quaternion);
     camera.position
@@ -282,10 +275,7 @@ export const createEngine = ({
     camera.updateMatrixWorld();
   };
 
-  /**
-   * A ring leaves the origin's pad as the aircraft takes off and closes on the destination's as
-   * it lands. While the aircraft is standing in a city's pillar, that pillar steps aside.
-   */
+  /** A city's pillar steps aside while the aircraft stands in it. */
   const writeBeaconCues = (): void => {
     pulses.fill(0);
     shown.fill(1);
@@ -418,10 +408,7 @@ export const createEngine = ({
   canvas.addEventListener('webglcontextrestored', handleContextRestored);
   resize();
 
-  /**
-   * Compiles every shader now, including those of objects that are hidden until later (the
-   * aircraft, the clouds, the stars), so the first frame that shows them does not stall.
-   */
+  /** Compiles every shader up front, hidden objects included, so their first frame does not stall. */
   const warmUp = (): void => {
     const hidden: Object3D[] = [];
     scene.traverse((object) => {

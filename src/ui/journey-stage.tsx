@@ -17,7 +17,6 @@ const JourneyScene = dynamic(
   { ssr: false },
 );
 
-/** Owns the scroll progress shared by the DOM and the 3D scene, and mounts the scene behind the page. */
 export const JourneyStage = ({ children }: { children: ReactNode }): ReactNode => {
   const progressRef = useRef(0);
   const [activeChapter, setActiveChapter] = useState(-1);

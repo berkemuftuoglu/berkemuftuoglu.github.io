@@ -1,5 +1,3 @@
-/** Everything the page says outside the journey. Facts come from Berke's CV and LinkedIn. */
-
 export interface Skill {
   name: string;
   /** Path under `public/`, in the technology's own brand colours. */

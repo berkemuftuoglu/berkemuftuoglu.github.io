@@ -101,10 +101,7 @@ const writeKineticWord = ({ word, bend }: { word: KineticWord; bend: number }): 
   return isMoving;
 };
 
-/**
- * Logos and flags sit in panes that start fully transparent, so the browser would otherwise
- * decode each one in the frame its pane first appears, which costs a dropped frame mid-scroll.
- */
+/** Panes start transparent, so images would otherwise decode in the frame they appear. */
 const decodeImagesAhead = (root: HTMLElement): void => {
   root.querySelectorAll('img').forEach((image) => {
     // A failed decode only means the image is decoded later, on paint, as it would have been.
@@ -112,11 +109,7 @@ const decodeImagesAhead = (root: HTMLElement): void => {
   });
 };
 
-/**
- * Drives everything scroll-linked from one requestAnimationFrame loop without touching React state:
- * the shared progress ref the 3D scene reads, each pane's reveal, and the velocity-bent type.
- * The loop sleeps when the page is still. Returns a cleanup function.
- */
+/** Everything scroll-linked, in one rAF loop outside React that sleeps when the page is still. */
 export const startScrollLoop = ({
   journey,
   progressRef,

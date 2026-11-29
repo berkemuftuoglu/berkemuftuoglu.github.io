@@ -11,10 +11,7 @@ export interface FadeRange {
 const DEFAULT_FADE_IN: FadeRange = { from: 0.05, to: 0.2 };
 const DEFAULT_FADE_OUT: FadeRange = { from: 0.8, to: 0.94 };
 
-/**
- * One slice of the journey scroll. In the flown layout it holds a full-viewport sticky frame for
- * exactly its span of progress and the scroll loop fades it; in the static layout it is a plain block.
- */
+/** Flown layout: a sticky full-viewport frame for its span, faded by the scroll loop. Static: a block. */
 export const Pane = ({
   span,
   fadeIn = DEFAULT_FADE_IN,

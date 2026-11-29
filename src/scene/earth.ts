@@ -218,10 +218,7 @@ const SUN_FRAGMENT = /* glsl */ `
   }
 `;
 
-/**
- * The solid Earth: a relief-shaded surface lit by the real sun, an atmosphere shell that glows
- * at the limb, and the sun itself, which the globe occludes so it can rise over the horizon.
- */
+/** The sun is a mesh the globe occludes, so it can rise over the horizon. */
 export const createEarth = ({
   textures,
   palette,

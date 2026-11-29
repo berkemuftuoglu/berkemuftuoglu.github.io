@@ -1,9 +1,6 @@
 import { Uniform, Vector2, Vector4 } from 'three';
 
-/**
- * The page sets its text over the canvas, so everything drawn there is dimmed: the surface a
- * little, the bright accents (routes, beacons, city lights) a lot. Shared by every material.
- */
+/** The page's text sits over the canvas, so every material dims towards it. */
 export interface TextShade {
   uniforms: {
     uSurfaceShade: Uniform<Vector4>;
@@ -25,10 +22,6 @@ export interface TextShade {
 const SURFACE_RANGE = { start: 0.16, end: 0.58 };
 const ACCENT_RANGE = { start: 0.38, end: 0.62 };
 
-/**
- * GLSL for fragment shaders: `surfaceShade()`, `accentShade()` and `wakeShade()` each return a
- * brightness factor for the current fragment.
- */
 export const TEXT_SHADE_GLSL = /* glsl */ `
   uniform vec4 uSurfaceShade;
   uniform vec4 uAccentShade;

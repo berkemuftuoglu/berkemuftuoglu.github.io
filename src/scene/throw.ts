@@ -27,9 +27,8 @@ const GLOBE = new Sphere(new Vector3(), 1);
 const IDENTITY = new Quaternion();
 
 /**
- * Lets the visitor grab the globe, throw it and watch it spin down. The page text sits above
- * the canvas, so the pointer is tracked on the window and tested against the sphere by ray.
- * The current state is mirrored to `data-globe` on the root element for cursor styling.
+ * The page text sits above the canvas, so the pointer is tracked on the window and ray-tested
+ * against the sphere. State is mirrored to `data-globe` on the root for cursor styling.
  */
 export const createGlobeThrow = ({ camera }: { camera: PerspectiveCamera }): GlobeThrow => {
   const spin = new Quaternion();

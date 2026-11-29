@@ -36,10 +36,7 @@ export interface Star {
   colourIndex: number;
 }
 
-/**
- * The window the high-resolution textures cover, as a rectangle in the globe texture's UV space.
- * Must match REGION in tools/build_assets.py: 40°W to 80°E, 5°N to 65°N.
- */
+/** The high-resolution textures' window in globe UV space: 40°W to 80°E, 5°N to 65°N. */
 export const REGION_UV = { u: 140 / 360, v: 95 / 180, width: 120 / 360, height: 60 / 180 } as const;
 
 const URLS = {
@@ -138,7 +135,7 @@ const loadRecords = async ({
   };
 };
 
-/** Decodes the little-endian int16 triples written by tools/build_assets.py. */
+/** Little-endian int16 triples; format in ASSETS.md. */
 export const loadCityLights = async (): Promise<CityLight[]> => {
   const { view, offsets } = await loadRecords({
     url: URLS.cityLights,
@@ -151,7 +148,7 @@ export const loadCityLights = async (): Promise<CityLight[]> => {
   }));
 };
 
-/** Decodes the little-endian int16 quads written by tools/build_assets.py. */
+/** Little-endian int16 quads; format in ASSETS.md. */
 export const loadStars = async (): Promise<Star[]> => {
   const { view, offsets } = await loadRecords({ url: URLS.stars, bytesPerRecord: BYTES_PER_STAR });
   return offsets.map((offset) => ({

@@ -166,7 +166,6 @@ const buildTrailGeometry = (legs: readonly Leg[]): BufferGeometry => {
   return geometry;
 };
 
-/** The flown routes, drawn as light trails, and the aircraft at the head of the active one. */
 export const createRoutes = ({
   legs,
   palette,

@@ -168,7 +168,6 @@ const buildBeaconGeometry = ({
   ];
 };
 
-/** A light shaft and ground pulse at every city of the story, all in one draw call. */
 export const createBeacons = ({
   places,
   palette,

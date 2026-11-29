@@ -32,10 +32,7 @@ const formatCoordinates = ({ latitude, longitude }: Coordinates): string => {
   return `${Math.abs(latitude).toFixed(2)}° ${northSouth}  ${Math.abs(longitude).toFixed(2)}° ${eastWest}`;
 };
 
-/**
- * Place names fade faster than other panes: half-faded display type over a busy flight shot
- * reads as washed out, so it is fully in early and leaves late.
- */
+/** Half-faded display type over a busy flight shot reads as washed out, so names fade quickly. */
 const PLACE_FADE_IN = { from: 0.03, to: 0.15 };
 const PLACE_FADE_OUT = { from: 0.92, to: 1 };
 
@@ -95,16 +92,13 @@ const Entry = ({ stop, span }: { stop: Stop; span: Span }): ReactNode => (
   </Pane>
 );
 
-/** The scroll-told part of the page: the hero, then each place and what happened there. */
 export const Journey = ({
   hero,
   recap,
   children,
 }: {
   hero: ReactNode;
-  /** The top-down summary shown once the last place is reached. */
   recap: ReactNode;
-  /** The panes that follow the last place. */
   children: ReactNode;
 }): ReactNode => (
   <div

@@ -10,10 +10,7 @@ const RECAP_ELEMENT_ID = 'journey-recap';
 /** Until the scene has published a position, a label stays outside the viewport. */
 const UNPLACED = '-200vw';
 
-/**
- * The scene holds the map still from a fifth of the way in and has both legs redrawn by 58%;
- * the labels arrive with the legs and leave just before the camera climbs away.
- */
+/** The scene holds the map still from 20% and has the legs redrawn by 58%. */
 const FADE_IN = { from: 0.2, to: 0.6 };
 const FADE_OUT = { from: 0.94, to: 1 };
 
@@ -24,7 +21,7 @@ const getPlaceStyle = (index: number): CSSProperties =>
     '--y': `var(--journey-place-${index}-y, 0px)`,
   }) as CSSProperties;
 
-/** The whole route seen from above: each city named on its point. A plain list without the scene. */
+/** Without the scene this is a plain list. */
 export const Recap = (): ReactNode => (
   <Pane span={RECAP_SPAN} fadeIn={FADE_IN} fadeOut={FADE_OUT} className="pane-recap">
     <section id={RECAP_ELEMENT_ID} className="recap" aria-labelledby="recap-label">
