@@ -1,0 +1,7 @@
+node_modules
+.next
+out
+pnpm-lock.yaml
+public
+next-env.d.ts
+tools/qa/output

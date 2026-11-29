@@ -1,0 +1,7 @@
+* text=auto eol=lf
+
+*.webp binary
+*.png binary
+*.bin binary
+*.woff2 binary
+pnpm-lock.yaml -diff linguist-generated

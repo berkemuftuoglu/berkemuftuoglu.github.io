@@ -1,0 +1,910 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #06080b;
+  --color-night: #0d1218;
+  --color-land: #1a222c;
+  --color-bone: #ece7db;
+  --color-haze: #8b929c;
+  --color-line: #232b35;
+  --color-beacon: #ff6a2b;
+  --color-plate: #f7f5f0;
+
+  --font-text: var(--font-b612), 'Trebuchet MS', sans-serif;
+
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root {
+  --gutter: clamp(1.25rem, 6vw, 6rem);
+  color-scheme: dark;
+
+  /* Average advance of one bold capital in em; sizes that must fit the viewport derive from it. */
+  --letter-width: 0.74;
+
+  /* The 3D scene reads its palette from these names. */
+  --ink: var(--color-ink);
+  --night: var(--color-night);
+  --land: var(--color-land);
+  --bone: var(--color-bone);
+  --beacon: var(--color-beacon);
+  --citylight: #ffc98a;
+  --limb: #7fb4ff;
+}
+
+/* Set by the scene while the Earth can be, or is being, thrown. */
+html[data-globe='hover'] {
+  cursor: grab;
+}
+
+html[data-globe='grabbing'] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+html {
+  background: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ink);
+  color: var(--color-bone);
+  font-family: var(--font-text);
+  font-size: 1rem;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-beacon);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-beacon);
+  outline-offset: 4px;
+}
+
+/* ---------- Type ---------- */
+
+.display {
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Year ranges and dates are figures to be read, not captions: a step larger and set tighter. */
+:is(.place-meta, .entry-meta) span:first-child,
+.recap-years {
+  font-size: 0.9375rem;
+  letter-spacing: 0.03em;
+}
+
+.logo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: calc(4.75rem * var(--logo-scale, 1));
+  padding: 0 calc(1rem * var(--logo-scale, 1));
+  border-radius: calc(0.5rem * var(--logo-scale, 1));
+  background: var(--color-plate);
+}
+
+.logo img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---------- Layers ---------- */
+
+.stage {
+  display: none;
+}
+
+main {
+  position: relative;
+  /* Also trims the half-viewport the first and last panes hang outside the flow. */
+  overflow: clip;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 30;
+  padding: 0.5rem 0.875rem;
+  background: var(--color-bone);
+  color: var(--color-ink);
+  transform: translateY(-300%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+.clock {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  color: var(--color-haze);
+  opacity: 0;
+  transition: opacity 600ms var(--ease-settle);
+}
+
+.pane-hero {
+  position: relative;
+}
+
+.pane-hero .clock {
+  position: absolute;
+  top: 1.25rem;
+  right: var(--gutter);
+}
+
+.clock[data-ready='true'] {
+  opacity: 1;
+}
+
+.clock time {
+  color: var(--color-bone);
+}
+
+.clock-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--color-beacon);
+}
+
+/* ---------- Static layout: the default, and the reduced-motion / no-WebGL fallback ---------- */
+
+.pane {
+  padding: 2.5rem var(--gutter);
+}
+
+.pane-hero {
+  display: flex;
+  min-height: 100svh;
+  padding-block: 5rem 3.5rem;
+  /* A still horizon stands in for the scene. */
+  background:
+    radial-gradient(120% 60% at 70% 118%, var(--color-land) 0%, transparent 62%), var(--color-ink);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.pane-hero .pane-frame {
+  display: flex;
+  flex: 1;
+}
+
+.pane-place {
+  padding-top: 5rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.pane-hero + .pane-place {
+  border-top: 0;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-self: flex-end;
+}
+
+.hero-name {
+  margin: 0;
+  /* Sized so the nine-letter surname fits the narrowest viewport. */
+  font-size: min(8rem, calc((100vw - 2 * var(--gutter)) / (9.2 * var(--letter-width))));
+}
+
+.hero-line {
+  display: block;
+  overflow: clip;
+  /* Room inside the clip for the ascenders and the g's descender. */
+  margin-block: -0.08em;
+  padding-block: 0.08em 0.14em;
+}
+
+.hero-line > span {
+  display: block;
+}
+
+.hero-positioning {
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  letter-spacing: -0.01em;
+}
+
+.hero-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--color-haze);
+}
+
+.hero-now strong {
+  color: var(--color-bone);
+  font-weight: 400;
+}
+
+.scroll-hint {
+  display: none;
+}
+
+.place {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.place-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  color: var(--color-haze);
+}
+
+.place-meta span:first-child {
+  color: var(--color-beacon);
+}
+
+.place-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0;
+  font-size: inherit;
+}
+
+/* The country is a heading in its own right, one step below the city. */
+.place-country {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: clamp(1.375rem, 2.7vw, 2.5rem);
+  letter-spacing: 0;
+}
+
+.flag {
+  display: block;
+  width: 1.4em;
+  height: 1.05em;
+  border-radius: 2px;
+  outline: 1px solid rgb(236 231 219 / 0.3);
+}
+
+.place-name {
+  display: block;
+  font-size: clamp(3rem, 13vw, 7.5rem);
+}
+
+.kinetic-letter,
+.kinetic-glyph {
+  display: inline-block;
+}
+
+.kinetic-glyph {
+  transform-origin: 50% 100%;
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  max-width: 34rem;
+}
+
+.entry-logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.875rem;
+  margin-bottom: 1rem;
+}
+
+/* Work and education differ by word, icon and tint, never by colour alone. Both stay quieter
+   than the logo and the title. */
+.entry-kind {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.4375rem;
+  margin: 0;
+  padding: 0.125rem 0.5rem 0.125rem 0.4375rem;
+  border: 1px solid color-mix(in srgb, var(--color-beacon) 70%, transparent);
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--color-beacon) 14%, transparent);
+  color: var(--color-beacon);
+  font-size: 0.625rem;
+}
+
+.entry-kind[data-kind='education'] {
+  border-color: color-mix(in srgb, var(--color-bone) 45%, transparent);
+  background: transparent;
+  color: var(--color-bone);
+}
+
+.entry-kind-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  fill: currentColor;
+}
+
+.entry-title {
+  margin: 0;
+  font-size: clamp(1.625rem, 2.5vw, 2.5rem);
+  line-height: 1.06;
+  text-transform: none;
+  text-wrap: balance;
+}
+
+.entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  color: var(--color-haze);
+}
+
+.entry-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0.375rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-haze);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  text-wrap: pretty;
+}
+
+.entry-lines li {
+  position: relative;
+  padding-left: 1.125rem;
+}
+
+.entry-lines li::before {
+  content: '';
+  position: absolute;
+  top: 0.6875rem;
+  left: 0;
+  width: 0.5rem;
+  height: 1px;
+  background: var(--color-beacon);
+}
+
+/* ---------- The route from above ---------- */
+
+.pane-recap {
+  border-top: 1px solid var(--color-line);
+  padding-block: 5rem;
+}
+
+.recap {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.recap-label {
+  margin: 0;
+  color: var(--color-beacon);
+}
+
+.recap-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem 3.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recap-place {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--color-haze);
+}
+
+/* Without the map, a rule between the places stands in for the route. */
+.recap-place + .recap-place::before {
+  content: '';
+  position: absolute;
+  top: 0.8rem;
+  left: -2.75rem;
+  width: 2rem;
+  height: 1px;
+  background: var(--color-beacon);
+}
+
+.recap-city {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--color-bone);
+  font-size: 1.5rem;
+  letter-spacing: 0;
+}
+
+.recap-years {
+  color: var(--color-beacon);
+}
+
+/* ---------- After the journey ---------- */
+
+.pane-tail {
+  padding-block: 5rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.outro {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.outro-label {
+  margin: 0;
+  color: var(--color-beacon);
+}
+
+.skills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.25rem 1rem;
+  max-width: 60rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  align-items: flex-start;
+  color: var(--color-bone);
+}
+
+.skill .logo {
+  width: 4.5rem;
+  height: 4.5rem;
+  padding: 0;
+  border-radius: 1rem;
+  transition: transform 400ms var(--ease-settle);
+}
+
+.skill:hover .logo {
+  transform: translate3d(0, -0.375rem, 0);
+}
+
+.skill:hover .skill-name {
+  color: var(--color-beacon);
+}
+
+.skill-name {
+  color: var(--color-bone);
+  transition: color 200ms linear;
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+}
+
+.contact-email {
+  align-self: flex-start;
+  color: var(--color-bone);
+  /* Sized so the address fits one line on the narrowest viewport. */
+  font-size: min(3rem, calc((100vw - 2 * var(--gutter)) / 15.5));
+  text-transform: none;
+  text-decoration: underline;
+  text-decoration-color: var(--color-beacon);
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.18em;
+  transition: color 200ms linear;
+}
+
+.contact-email:hover {
+  color: var(--color-beacon);
+}
+
+.contact-links {
+  display: flex;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-links a {
+  color: var(--color-bone);
+  text-decoration: none;
+  border-bottom: 1px solid var(--color-line);
+  padding-bottom: 0.25rem;
+  transition: border-color 200ms linear;
+}
+
+.contact-links a:hover {
+  border-color: var(--color-beacon);
+}
+
+/* Stacked, the places no longer sit side by side, so the rule between them would point nowhere. */
+@media (max-width: 899px) {
+  .recap-places {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .recap-place + .recap-place::before {
+    content: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .skill-name {
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+  }
+
+  .skills {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3rem 2rem;
+  }
+}
+
+/* ---------- Flown layout: only when the gate script allowed motion and WebGL ---------- */
+
+html[data-motion='on'] .stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+}
+
+html[data-motion='on'] main {
+  z-index: 1;
+  /* The Earth behind the page stays grabbable; only real content takes the pointer. */
+  pointer-events: none;
+}
+
+html[data-motion='on'] :is(a, .hero, .place, .entry, .skills, .outro-label, .recap-place) {
+  pointer-events: auto;
+}
+
+html[data-motion='on'] .journey {
+  /* Flex keeps the panes' negative margins from collapsing into each other. */
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--journey-length) * 100svh);
+}
+
+html[data-motion='on'] .journey-climb {
+  flex: none;
+  height: calc(var(--length) * 100svh);
+}
+
+html[data-motion='on'] .pane {
+  /* A frame holds the viewport for its whole span: one extra viewport of travel, pulled back
+     by half a viewport on each side so the flow still advances by exactly the span. */
+  flex: none;
+  height: calc((var(--length) + 1) * 100svh);
+  margin-block: -50svh;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+html[data-motion='on'] .pane-frame {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100svh;
+  padding: 5rem var(--gutter) 3.5rem;
+  box-sizing: border-box;
+  overflow: clip;
+  opacity: var(--reveal, 0);
+  transform: translate3d(0, calc(var(--drift, 0) * 2rem), 0);
+}
+
+html[data-motion='on'] .pane-hero .pane-frame {
+  opacity: var(--reveal, 1);
+}
+
+html[data-motion='on'] .hero-line > span {
+  animation: rise 1100ms var(--ease-settle) both;
+}
+
+html[data-motion='on'] .hero-line:nth-child(2) > span {
+  animation-delay: 90ms;
+}
+
+html[data-motion='on'] :is(.hero-positioning, .hero-now) {
+  animation: surface 900ms var(--ease-settle) 500ms both;
+}
+
+html[data-motion='on'] .hero-now {
+  animation-delay: 650ms;
+}
+
+html[data-motion='on'] .scroll-hint {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 3.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--color-haze);
+  animation: surface 900ms var(--ease-settle) 1400ms both;
+}
+
+html[data-motion='on'] .scroll-hint::after {
+  content: '';
+  width: 3rem;
+  height: 1px;
+  background: var(--color-beacon);
+  transform-origin: left;
+  animation: sweep 2200ms var(--ease-settle) 1800ms infinite;
+}
+
+html[data-motion='on'] .place {
+  align-self: flex-end;
+  width: 100%;
+}
+
+html[data-motion='on'] .place-name {
+  /* Sized so the longest city name spans the viewport without wrapping. */
+  font-size: min(34svh, calc((100vw - 2 * var(--gutter)) / (var(--letters) * var(--letter-width))));
+  white-space: nowrap;
+}
+
+html[data-motion='on'] .kinetic-glyph {
+  will-change: transform;
+}
+
+html[data-motion='on'] .recap {
+  --recap-label-width: 12rem;
+
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+html[data-motion='on'] .recap-label {
+  position: absolute;
+  top: 5rem;
+  left: var(--gutter);
+}
+
+html[data-motion='on'] .recap-places {
+  display: block;
+}
+
+/* Each label hangs centred under its city's point, which the scene publishes in viewport px. */
+html[data-motion='on'] .recap-place {
+  position: absolute;
+  top: var(--y);
+  /* Centred on the point, but never closer to a viewport edge than half its own width. */
+  left: clamp(
+    calc(var(--recap-label-width) / 2 + 0.5rem),
+    var(--x),
+    calc(100vw - var(--recap-label-width) / 2 - 0.5rem)
+  );
+  align-items: center;
+  width: var(--recap-label-width);
+  color: var(--color-bone);
+  text-align: center;
+  opacity: clamp(0, calc(var(--reveal, 1) * 3 - var(--i)), 1);
+  transform: translate3d(-50%, 1.25rem, 0);
+}
+
+/* London sits north-west of the others, so its label goes above the point to stay clear of both legs. */
+html[data-motion='on'] .recap-place:nth-child(2) {
+  /* Further off its point than the others: the beacon's glow reaches upwards. */
+  transform: translate3d(-50%, calc(-100% - 2.75rem), 0);
+}
+
+/* Dubai's beacon leans down and to the right, so its label hangs a little lower to clear it. */
+html[data-motion='on'] .recap-place:nth-child(3) {
+  transform: translate3d(-50%, 2.125rem, 0);
+}
+
+html[data-motion='on'] .recap-place + .recap-place::before {
+  content: none;
+}
+
+/* ---------- Touches: how panes arrive and leave ---------- */
+
+/* Each block in a pane travels a little further than the one above it. */
+html[data-motion='on'] :is(.entry, .outro) > * {
+  transform: translate3d(0, calc(var(--drift, 0) * var(--i, 0) * 1.25rem), 0);
+}
+
+html[data-motion='on'] :is(.entry, .outro) > :nth-child(2) {
+  --i: 1;
+}
+
+html[data-motion='on'] :is(.entry, .outro) > :nth-child(3) {
+  --i: 2;
+}
+
+html[data-motion='on'] :is(.entry, .outro) > :nth-child(4) {
+  --i: 3;
+}
+
+/* Logos wipe in from the left as their pane arrives. */
+html[data-motion='on'] .entry-logos .logo {
+  /* Finished by the time the title is half visible, so a logo never reads as cut off. */
+  clip-path: inset(0 calc(clamp(0, 1 - var(--reveal, 1) * 2, 1) * 100%) 0 0);
+}
+
+/* City names rise letter by letter. */
+html[data-motion='on'] .kinetic-letter {
+  /* Always below the baseline, arriving and leaving, so the name never crosses the country
+     heading above it. */
+  transform: translate3d(
+    0,
+    calc(max(var(--drift, 0), -1 * var(--drift, 0)) * (1 + var(--i) * 0.4) * 0.22em),
+    0
+  );
+}
+
+/* A hairline runs out from the flag line, like a route being drawn. */
+html[data-motion='on'] .place-meta::after {
+  content: '';
+  flex: 1;
+  min-width: 2rem;
+  height: 1px;
+  background: color-mix(in srgb, var(--color-bone) 28%, transparent);
+  transform: scaleX(var(--reveal, 1));
+  transform-origin: left;
+}
+
+/* Skill logos land one after another. */
+html[data-motion='on'] .skills .skill {
+  opacity: clamp(0, calc(var(--reveal, 1) * 2.4 - var(--i) * 0.11), 1);
+  transform: translate3d(0, calc(var(--drift, 0) * (1 + var(--i) * 0.3) * 1.5rem), 0);
+}
+
+html[data-motion='on'] .pane-entry .pane-frame::before {
+  /* A still shade under the text so it reads over city lights and the lit limb. */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to top,
+    rgb(6 8 11 / 0.88) 0%,
+    rgb(6 8 11 / 0.6) 30%,
+    transparent 58%
+  );
+}
+
+html[data-motion='on'] :is(.entry-meta, .entry-lines, .place-meta, .skill-name) {
+  color: color-mix(in srgb, var(--color-bone) 78%, transparent);
+}
+
+html[data-motion='on'] .entry {
+  align-self: flex-end;
+  width: 100%;
+}
+
+html[data-motion='on'] .outro {
+  /* The upper sky; the Earth's horizon keeps the bottom third. */
+  align-self: flex-start;
+  width: 100%;
+  padding: 7svh 0 0;
+  border: 0;
+}
+
+html[data-motion='on'] .pane[data-hidden] :is(a, .hero, .place, .entry, .skills, .outro-label) {
+  pointer-events: none;
+}
+
+@media (max-width: 899px) {
+  html[data-motion='on'] .scroll-hint {
+    display: none;
+  }
+
+  html[data-motion='on'] .recap {
+    --recap-label-width: 9.75rem;
+  }
+
+  html[data-motion='on'] .recap-city {
+    font-size: 1.125rem;
+  }
+
+  /* On a narrow screen Istanbul and Dubai are close and the long leg runs just south of
+     Istanbul, so its label sits beside the point, over the Black Sea, instead of under it. */
+  html[data-motion='on'] .recap-place:first-child {
+    left: var(--x);
+    align-items: flex-start;
+    width: max-content;
+    text-align: left;
+    transform: translate3d(1rem, -70%, 0);
+  }
+
+  html[data-motion='on'] .recap-place .label {
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+  }
+
+  /* Keep the skills grid in the sky, clear of the Earth in the lower half. */
+  html[data-motion='on'] .outro {
+    gap: 1.75rem;
+    padding-top: 0;
+  }
+
+  html[data-motion='on'] .skills {
+    gap: 1.5rem 1rem;
+  }
+}
+
+@media (min-width: 900px) {
+  html[data-motion='on'] .pane-entry .pane-frame::before {
+    background: linear-gradient(
+      to right,
+      rgb(6 8 11 / 0.92) 0%,
+      rgb(6 8 11 / 0.8) 30%,
+      transparent 58%
+    );
+  }
+
+  html[data-motion='on'] .entry {
+    align-self: center;
+    width: 40%;
+    max-width: 34rem;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+}
+
+@keyframes surface {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.5rem, 0);
+  }
+}
+
+@keyframes sweep {
+  0% {
+    transform: scaleX(0);
+  }
+  45% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
