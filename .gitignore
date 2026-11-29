@@ -6,3 +6,4 @@ next-env.d.ts
 tools/qa/output
 .env*
 *.log
+tools/qa/

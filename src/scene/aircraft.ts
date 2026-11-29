@@ -67,7 +67,7 @@ const SHADOW_ALTITUDE = 1.0009;
 const MAX_SHADOW_REACH = 1.5;
 const MIN_LIGHT_HEIGHT = 0.08;
 /** Angular size of a navigation light's glow, in hull lengths. */
-const LIGHT_SIZE = 0.1;
+const LIGHT_SIZE = 0.06;
 /** Fractions of cruising height between which the flaps and slats retract. */
 const FLAPS_UP_FROM = 0.2;
 const FLAPS_UP_BY = 0.65;
@@ -364,13 +364,13 @@ const LIGHT_VERTEX = /* glsl */ `
     float size = uSize;
     if (aMode > 2.5) {
       level = uGear * 1.6;
-      size *= 1.7;
+      size *= 1.4;
     } else if (aMode > 1.5) {
       level = beacon * 1.3;
     } else if (aMode > 0.5) {
       level = strobe * 1.6;
     }
-    gl_PointSize = clamp(size * uPixelsPerRadian / -viewPosition.z, 2.0, 34.0);
+    gl_PointSize = clamp(size * uPixelsPerRadian / -viewPosition.z, 2.0, 26.0);
     vColor = color * level * uPresence;
   }
 `;

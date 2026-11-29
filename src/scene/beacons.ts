@@ -26,6 +26,7 @@ export interface Beacons {
     everyPlace,
     level,
     pulses,
+    shown,
     deltaSeconds,
     elapsedSeconds,
   }: {
@@ -36,6 +37,8 @@ export interface Beacons {
     level: number;
     /** Per place, 0..1: the radius of the take-off or landing ring; 0 and 1 both mean none. */
     pulses: readonly number[];
+    /** Per place, 0..1: 0 hides that city's beacon, for when an aircraft is standing in it. */
+    shown: readonly number[];
     deltaSeconds: number;
     elapsedSeconds: number;
   }) => void;
@@ -58,14 +61,17 @@ const VERTEX = /* glsl */ `
 
   uniform float uHighlight[PLACE_COUNT];
   uniform float uPulse[PLACE_COUNT];
+  uniform float uShow[PLACE_COUNT];
 
   varying vec2 vUv;
   varying float vPart;
   varying float vHighlight;
   varying float vPulse;
+  varying float vShow;
 
   void main() {
     vPulse = uPulse[int(aPlace)];
+    vShow = uShow[int(aPlace)];
     vUv = uv;
     vPart = aPart;
     vHighlight = uHighlight[int(aPlace)];
@@ -84,6 +90,7 @@ const FRAGMENT = /* glsl */ `
   varying float vPart;
   varying float vHighlight;
   varying float vPulse;
+  varying float vShow;
 
   void main() {
     vec3 color = mix(uResting, uActive, vHighlight);
@@ -103,7 +110,7 @@ const FRAGMENT = /* glsl */ `
       float runway = (1.0 - smoothstep(0.0, 0.022, abs(radius - vPulse))) * sin(vPulse * 3.1416);
       intensity = core * (0.5 + 0.5 * vHighlight) + (ring * 0.7 + haze) * vHighlight + runway * 0.8;
     }
-    gl_FragColor = vec4(color * intensity * uLevel * accentShade(), 1.0);
+    gl_FragColor = vec4(color * intensity * uLevel * vShow * accentShade(), 1.0);
     #include <colorspace_fragment>
   }
 `;
@@ -181,6 +188,7 @@ export const createBeacons = ({
   const time = new Uniform(0);
   const levelUniform = new Uniform(1);
   const pulse = new Uniform(places.map(() => 0));
+  const show = new Uniform(places.map(() => 1));
   const material = new ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
@@ -188,6 +196,7 @@ export const createBeacons = ({
     uniforms: {
       uHighlight: highlight,
       uPulse: pulse,
+      uShow: show,
       uTime: time,
       uLevel: levelUniform,
       uResting: new Uniform(palette.cityLight),
@@ -205,11 +214,14 @@ export const createBeacons = ({
 
   return {
     object,
-    update: ({ activePlace, everyPlace, level, pulses, deltaSeconds, elapsedSeconds }) => {
+    update: ({ activePlace, everyPlace, level, pulses, shown, deltaSeconds, elapsedSeconds }) => {
       time.value = elapsedSeconds;
       levelUniform.value = level;
       pulses.forEach((value, index) => {
         pulse.value[index] = value;
+      });
+      shown.forEach((value, index) => {
+        show.value[index] = value;
       });
       const factor = damping({ rate: HIGHLIGHT_RATE, deltaSeconds });
       highlight.value.forEach((value, index) => {
