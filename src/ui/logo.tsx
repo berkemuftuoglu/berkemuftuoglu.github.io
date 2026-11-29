@@ -27,7 +27,7 @@ export const Logo = ({
     <span className="logo" style={plateStyle}>
       {/* A plain <img>: next/image adds nothing for a small SVG in a static export. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" style={markStyle} />
+      <img src={src} alt="" decoding="async" style={markStyle} />
     </span>
   );
 };

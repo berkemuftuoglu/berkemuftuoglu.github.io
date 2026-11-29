@@ -52,6 +52,9 @@ export interface FlightState {
   /** Index of the leg in the air, or -1 on the ground. */
   activeLeg: number;
   aircraftPresence: number;
+  /** 0..1: how much of the origin's and the destination's beacon is drawn during a flight. */
+  departureBeacon: number;
+  arrivalBeacon: number;
   /** 1 while the camera is at the hero orbit. */
   heroWeight: number;
   /** 1 while the camera is flying with the aircraft, alongside or overhead. */
@@ -342,10 +345,10 @@ export const createFlightPlan = ({
     // close above the tail looking along the hull at the way ahead, the other side of the
     // aircraft on short finals, then down to the city.
     const takeOff =
-      smoothstep({ from: 0.015, to: 0.1, value: eased }) *
-      (1 - smoothstep({ from: 0.15, to: 0.27, value: eased }));
+      smoothstep({ from: 0.008, to: 0.06, value: eased }) *
+      (1 - smoothstep({ from: 0.21, to: 0.33, value: eased }));
     const wide =
-      smoothstep({ from: 0.16, to: 0.32, value: eased }) *
+      smoothstep({ from: 0.22, to: 0.36, value: eased }) *
       (1 - smoothstep({ from: 0.5, to: 0.62, value: eased }));
     const overTail =
       smoothstep({ from: 0.5, to: 0.62, value: eased }) *
@@ -367,9 +370,19 @@ export const createFlightPlan = ({
     state.overheadWeight = Math.max(takeOff, wide, overTail, finals);
     state.wideWeight = wide;
     state.activeLeg = station.legIndex;
+    // The city's pillar steps aside first, then the aircraft appears where it stood; on arrival
+    // the aircraft goes before the pillar returns. They are never drawn through each other.
     state.aircraftPresence =
-      smoothstep({ from: 0, to: 0.03, value: t }) *
-      (1 - smoothstep({ from: 0.97, to: 1, value: t }));
+      smoothstep({ from: 0.012, to: 0.035, value: t }) *
+      (1 - smoothstep({ from: 0.965, to: 0.988, value: t }));
+    state.departureBeacon =
+      1 -
+      smoothstep({ from: 0, to: 0.012, value: t }) +
+      smoothstep({ from: 0.3, to: 0.42, value: t });
+    state.arrivalBeacon =
+      1 -
+      smoothstep({ from: 0.84, to: 0.92, value: t }) +
+      smoothstep({ from: 0.988, to: 1, value: t });
   };
 
   const writeDwell = ({
@@ -477,6 +490,8 @@ export const createFlightPlan = ({
     });
     state.activeLeg = -1;
     state.aircraftPresence = 0;
+    state.departureBeacon = 1;
+    state.arrivalBeacon = 1;
     state.heroWeight = 0;
     state.overheadWeight = 0;
     state.wideWeight = 0;
@@ -537,6 +552,8 @@ export const createFlightPlan = ({
       legProgress: legs.map(() => 0),
       activeLeg: -1,
       aircraftPresence: 0,
+      departureBeacon: 1,
+      arrivalBeacon: 1,
       heroWeight: 1,
       overheadWeight: 0,
       wideWeight: 0,

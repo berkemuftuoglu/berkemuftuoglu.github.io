@@ -32,8 +32,20 @@ const formatCoordinates = ({ latitude, longitude }: Coordinates): string => {
   return `${Math.abs(latitude).toFixed(2)}° ${northSouth}  ${Math.abs(longitude).toFixed(2)}° ${eastWest}`;
 };
 
+/**
+ * Place names fade faster than other panes: half-faded display type over a busy flight shot
+ * reads as washed out, so it is fully in early and leaves late.
+ */
+const PLACE_FADE_IN = { from: 0.03, to: 0.15 };
+const PLACE_FADE_OUT = { from: 0.92, to: 1 };
+
 const Place = ({ chapter }: { chapter: TimedChapter }): ReactNode => (
-  <Pane span={chapter.travel} className="pane-place">
+  <Pane
+    span={chapter.travel}
+    fadeIn={PLACE_FADE_IN}
+    fadeOut={PLACE_FADE_OUT}
+    className="pane-place"
+  >
     <div className="place">
       <p className="place-meta label">
         <span>{chapter.years}</span>

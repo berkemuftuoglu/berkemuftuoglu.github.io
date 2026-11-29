@@ -1,4 +1,5 @@
 import { PerspectiveCamera, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
+import type { Object3D } from 'three';
 import type { RefObject } from 'react';
 
 import { CONTACT_SPAN, OUTRO_SPAN, RECAP_SPAN, SKILLS_SPAN } from '@/content/journey';
@@ -178,6 +179,7 @@ export const createEngine = ({
 
   const recapMarks = createRecapMarks({ places: plan.places, container });
   const pulses = plan.places.map(() => 0);
+  const shown = plan.places.map(() => 1);
   const pointerTarget = new Vector2();
   const pointer = new Vector2();
   const shift = new Vector2();
@@ -280,16 +282,22 @@ export const createEngine = ({
     camera.updateMatrixWorld();
   };
 
-  /** A ring leaves the origin's pad as the aircraft takes off and closes on the destination's as it lands. */
-  const writePulses = (): readonly number[] => {
+  /**
+   * A ring leaves the origin's pad as the aircraft takes off and closes on the destination's as
+   * it lands. While the aircraft is standing in a city's pillar, that pillar steps aside.
+   */
+  const writeBeaconCues = (): void => {
     pulses.fill(0);
+    shown.fill(1);
     const leg = plan.legs[state.activeLeg];
-    if (leg !== undefined) {
-      const t = state.legProgress[state.activeLeg] ?? 0;
-      pulses[leg.fromPlace] = smoothstep({ from: 0, to: TAKE_OFF_PULSE, value: t });
-      pulses[leg.toPlace] = 1 - smoothstep({ from: 1 - LANDING_PULSE, to: 1, value: t });
+    if (leg === undefined) {
+      return;
     }
-    return pulses;
+    const t = state.legProgress[state.activeLeg] ?? 0;
+    pulses[leg.fromPlace] = smoothstep({ from: 0, to: TAKE_OFF_PULSE, value: t });
+    pulses[leg.toPlace] = 1 - smoothstep({ from: 1 - LANDING_PULSE, to: 1, value: t });
+    shown[leg.fromPlace] = state.departureBeacon;
+    shown[leg.toPlace] = state.arrivalBeacon;
   };
 
   const refreshSun = (deltaSeconds: number): void => {
@@ -346,11 +354,13 @@ export const createEngine = ({
       elapsedSeconds,
     });
     routes.update({ state, elapsedSeconds });
+    writeBeaconCues();
     beacons.update({
       activePlace,
       everyPlace: state.recapWeight,
       level: 1 - BEACON_DIM_IN_FLIGHT * state.overheadWeight,
-      pulses: writePulses(),
+      pulses,
+      shown,
       deltaSeconds,
       elapsedSeconds,
     });
@@ -408,6 +418,25 @@ export const createEngine = ({
   canvas.addEventListener('webglcontextrestored', handleContextRestored);
   resize();
 
+  /**
+   * Compiles every shader now, including those of objects that are hidden until later (the
+   * aircraft, the clouds, the stars), so the first frame that shows them does not stall.
+   */
+  const warmUp = (): void => {
+    const hidden: Object3D[] = [];
+    scene.traverse((object) => {
+      if (!object.visible) {
+        hidden.push(object);
+        object.visible = true;
+      }
+    });
+    renderer.compile(scene, camera);
+    renderer.initTexture(clouds.uniforms.uCloudNoise.value);
+    hidden.forEach((object) => {
+      object.visible = false;
+    });
+  };
+
   const startEarth = (textures: EarthTextures): void => {
     if (isDisposed) {
       disposeEarthTextures(textures);
@@ -423,6 +452,7 @@ export const createEngine = ({
     });
     scene.add(earth.object);
     resize();
+    warmUp();
     introStartSeconds = elapsedSeconds;
     canvas.style.opacity = '1';
     syncLoop();
@@ -435,6 +465,7 @@ export const createEngine = ({
     cityLights = createCityLights({ lights, palette, sunDirection, textShade });
     scene.add(cityLights.object);
     resize();
+    warmUp();
   };
 
   const startStars = (catalogue: Star[]): void => {
@@ -444,6 +475,7 @@ export const createEngine = ({
     stars = createStars({ stars: catalogue, date: new Date() });
     scene.add(stars.object);
     resize();
+    warmUp();
   };
 
   const anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
