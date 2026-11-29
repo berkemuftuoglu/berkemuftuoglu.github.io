@@ -10,6 +10,10 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    # Node types follow the runtime in .nvmrc; bump both together by hand.
+    ignore:
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
     groups:
       framework:
         patterns: [next, '@next/*', react, react-dom, '@types/react', '@types/react-dom']
